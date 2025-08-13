@@ -1,106 +1,307 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Weather App</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #3a8dde;
+      --accent: #ffb347;
+      --bg-dark: #181c24;
+      --bg-card: #232a36;
+      --bg-glass: rgba(35, 42, 54, 0.85);
+      --text-main: #f5f6fa;
+      --text-muted: #b2becd;
+      --border-radius: 18px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+      background: linear-gradient(120deg, #232526 0%, #414345 100%);
+      min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      padding: 20px;
-      color: #e0e0e0;
+      padding: 24px;
+      color: var(--text-main);
     }
+
     .container {
-      background: rgba(40, 40, 40, 0.75);
-      backdrop-filter: blur(12px);
-      padding: 25px;
-      border-radius: 20px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+      background: var(--bg-glass);
+      padding: 36px 32px 28px 32px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
       text-align: center;
-      max-width: 800px;
+      max-width: 900px;
       width: 100%;
+      backdrop-filter: blur(10px);
     }
+
     h1 {
-      font-size: 2.2rem;
-      margin-bottom: 20px;
-      font-weight: bold;
-      color: #ffdd57;
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-shadow: 0 2px 8px #0004;
     }
+
+    .subtitle {
+      color: var(--text-muted);
+      margin-bottom: 26px;
+      font-size: 1.18rem;
+      letter-spacing: 0.1px;
+    }
+
     .search {
       display: flex;
       justify-content: center;
+      align-items: center;
       gap: 0;
-      margin-bottom: 25px;
-      flex-wrap: wrap;
-      background: rgba(255, 255, 255, 0.15);
+      margin-bottom: 32px;
+      background: rgba(255, 255, 255, 0.10);
       border-radius: 50px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 2px 8px #0002;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
     }
+
     .search input {
       flex: 1;
-      padding: 14px 15px;
-      font-size: 1rem;
+      padding: 16px 20px;
+      font-size: 1.08rem;
       border: none;
       outline: none;
       background: transparent;
-      color: #f5f5f5;
+      color: var(--text-main);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: background 0.2s;
     }
-    .search input::placeholder { color: rgba(255, 255, 255, 0.7); }
+
+    .search input:focus {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .search input::placeholder {
+      color: #e0e0e0b0;
+      font-style: italic;
+      letter-spacing: 0.2px;
+    }
+
     .search button {
-      padding: 14px 20px;
-      font-size: 1rem;
-      background: linear-gradient(135deg, #ff7eb3, #ff758c);
-      color: white;
-      font-weight: bold;
+      padding: 16px 32px;
+      font-size: 1.08rem;
+      background: linear-gradient(120deg, var(--primary) 0%, var(--accent) 100%);
+      color: #fff;
+      font-weight: 600;
       border: none;
       cursor: pointer;
-      transition: 0.3s;
+      transition: background 0.2s, transform 0.1s;
+      border-left: 1.5px solid rgba(255, 255, 255, 0.13);
+      letter-spacing: 0.5px;
     }
-    .search button:hover { background: linear-gradient(135deg, #ff8eb8, #ff8698); }
-    #current-weather {
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 15px;
-      padding: 15px;
+
+    .search button:hover {
+      background: linear-gradient(120deg, #4fc3f7 0%, #ffe066 100%);
+      transform: translateY(-2px) scale(1.04);
+    }
+
+    .main-content {
+      display: flex;
+      flex-direction: row;
+      gap: 32px;
+      justify-content: center;
+      align-items: stretch;
       margin-top: 10px;
-      text-align: left;
-      line-height: 1.8;
     }
-    #current-weather h2 { margin-bottom: 10px; }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 12px #0002;
+      padding: 28px 22px 22px 22px;
+      flex: 1 1 340px;
+      min-width: 320px;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: stretch;
+      margin-top: 0;
+      transition: box-shadow 0.2s;
+    }
+
+    .card:hover {
+      box-shadow: 0 6px 24px #0003;
+    }
+
+    #current-weather h2 {
+      margin-bottom: 10px;
+      font-size: 1.25rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .weather-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 1.08rem;
+      margin-top: 8px;
+    }
+
+    .weather-row span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .chart-container {
-      display: none; /* Hidden until data is loaded */
-      margin-top: 20px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 15px;
-      padding: 15px;
+      display: none;
+      text-align: center;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      min-width: 320px;
+      max-width: 420px;
+      flex: 1 1 340px;
+      margin-top: 0;
     }
-    canvas { background: transparent; }
+
+    .chart-card {
+      background: var(--bg-card);
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 12px #0002;
+      padding: 18px 10px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .chart-title {
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    canvas {
+      background: transparent;
+      margin-top: 8px;
+    }
+
+    .footer {
+      margin-top: 32px;
+      font-size: 0.97rem;
+      color: #bdbdbd;
+      opacity: 0.7;
+      letter-spacing: 0.2px;
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    @media (max-width: 900px) {
+      .main-content {
+        flex-direction: column;
+        gap: 22px;
+        align-items: stretch;
+      }
+
+      .card,
+      .chart-container,
+      .chart-card {
+        max-width: 100%;
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 12px 2vw 10px 2vw;
+      }
+
+      .card,
+      .chart-card {
+        padding: 14px 4vw 10px 4vw;
+      }
+    }
+
+    .weather-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 10px 18px;
+      margin-top: 18px;
+      font-size: 1.08rem;
+    }
+
+    .weather-label {
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .weather-value {
+      color: var(--text-main);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
   </style>
 </head>
+
 <body>
   <div class="container">
     <h1>🌤 Weather App</h1>
+    <div class="subtitle">
+      Get current weather and a beautiful 5-day forecast for any city!
+    </div>
     <div class="search">
       <input type="text" id="city-input" placeholder="Enter city name">
       <button id="search-btn">Search</button>
     </div>
-    <div id="current-weather"></div>
-    <div class="chart-container">
-      <canvas id="weather-chart"></canvas>
+    <div class="main-content">
+      <div class="card" id="current-weather"></div>
+      <div class="chart-container">
+        <div class="chart-card">
+          <div class="chart-title">5-Day Forecast (Avg Temp & Humidity)</div>
+          <canvas id="weather-chart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      Powered by <a href="https://openweathermap.org/" target="_blank">OpenWeather</a>
     </div>
   </div>
 
   <script>
     const apiKey = "a16d5af02d632e6888b926134f975957";
     const currentWeatherUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
-    const forecastUrl = "https://api.openweathermap.org/data/2.5/forecast/daily?units=metric&cnt=7&q=";
+    const forecastUrl = "https://api.openweathermap.org/data/2.5/forecast?units=metric&q=";
 
     const searchBox = document.getElementById("city-input");
     const searchBtn = document.getElementById("search-btn");
@@ -140,8 +341,8 @@
         const forecastResponse = await fetch(forecastUrl + city + `&appid=${apiKey}`);
         const forecastData = await forecastResponse.json();
 
-        if (currentResponse.status === 404 || forecastResponse.status === 404) {
-          currentWeatherDiv.innerHTML = `<p style="color:yellow;">City not found. Please try again.</p>`;
+        if (currentResponse.status === 404 || forecastResponse.status === 404 || currentData.cod === "404") {
+          currentWeatherDiv.innerHTML = `<p style="color:var(--accent);font-weight:bold;">⚠️ City not found. Please try another city.</p>`;
           chartContainer.style.display = "none";
           return;
         }
@@ -149,26 +350,55 @@
         displayCurrentWeather(currentData);
         displayForecastChart(forecastData);
       } catch (error) {
-        console.error("Error fetching weather data:", error);
+        currentWeatherDiv.innerHTML = `<p style="color:var(--accent);font-weight:bold;">⚠️ Unable to fetch weather. Please check your connection.</p>`;
+        chartContainer.style.display = "none";
       }
     }
 
     function displayCurrentWeather(data) {
-      const date = new Date(data.dt * 1000).toLocaleString();
+      const date = new Date(data.dt * 1000).toLocaleDateString();
       currentWeatherDiv.innerHTML = `
         <h2>📍 ${data.name}, ${data.sys.country}</h2>
-        <p>📅 ${date}</p>
-        <p>🌡 Temperature: <b>${data.main.temp}°C</b></p>
-        <p>☁ Weather: ${data.weather[0].description}</p>
-        <p>💧 Humidity: ${data.main.humidity}%</p>
-        <p>💨 Wind Speed: ${data.wind.speed} m/s</p>
+        <div class="weather-grid">
+          <div class="weather-label">📅 Date</div>
+          <div class="weather-value">${date}</div>
+          <div class="weather-label">🌡 Temperature</div>
+          <div class="weather-value">${data.main.temp}°C</div>
+          <div class="weather-label">☁ Weather</div>
+          <div class="weather-value">${data.weather[0].description.replace(/\b\w/g, l => l.toUpperCase())}</div>
+          <div class="weather-label">💧 Humidity</div>
+          <div class="weather-value">${data.main.humidity}%</div>
+          <div class="weather-label">💨 Wind</div>
+          <div class="weather-value">${data.wind.speed} m/s</div>
+        </div>
       `;
     }
 
+    // Group forecast data by day and calculate average temp/humidity
+    function processForecastData(data) {
+      const days = {};
+      data.list.forEach(item => {
+        const date = new Date(item.dt * 1000);
+        const day = date.toLocaleDateString();
+        if (!days[day]) {
+          days[day] = { temps: [], humidities: [], label: day };
+        }
+        days[day].temps.push(item.main.temp);
+        days[day].humidities.push(item.main.humidity);
+      });
+      // Only return up to 5 days
+      return Object.values(days).slice(0, 5).map(day => ({
+        label: day.label,
+        temp: (day.temps.reduce((a, b) => a + b, 0) / day.temps.length).toFixed(1),
+        humidity: (day.humidities.reduce((a, b) => a + b, 0) / day.humidities.length).toFixed(0)
+      }));
+    }
+
     function displayForecastChart(data) {
-      const labels = data.list.map((day) => new Date(day.dt * 1000).toLocaleDateString());
-      const temperatures = data.list.map((day) => day.temp.day);
-      const humidities = data.list.map((day) => day.humidity);
+      const processed = processForecastData(data);
+      const labels = processed.map(d => d.label);
+      const temperatures = processed.map(d => d.temp);
+      const humidities = processed.map(d => d.humidity);
 
       if (weatherChart) weatherChart.destroy();
 
@@ -178,18 +408,18 @@
           labels: labels,
           datasets: [
             {
-              label: "Temperature (°C)",
+              label: "Avg Temp (°C)",
               data: temperatures,
-              borderColor: "#ff7eb3",
-              backgroundColor: "rgba(255,126,179,0.2)",
+              borderColor: "#3a8dde",
+              backgroundColor: "rgba(58, 141, 222, 0.18)",
               fill: true,
               tension: 0.4
             },
             {
-              label: "Humidity (%)",
+              label: "Avg Humidity (%)",
               data: humidities,
-              borderColor: "#74ebd5",
-              backgroundColor: "rgba(116,235,213,0.2)",
+              borderColor: "#ffb347",
+              backgroundColor: "rgba(255, 179, 71, 0.18)",
               fill: true,
               tension: 0.4
             },
@@ -209,7 +439,7 @@
         },
       });
 
-      chartContainer.style.display = "block"; // Show chart after data loads
+      chartContainer.style.display = "flex";
     }
 
     searchBtn.addEventListener("click", () => {
@@ -221,4 +451,5 @@
     getDefaultLocation();
   </script>
 </body>
+
 </html>
